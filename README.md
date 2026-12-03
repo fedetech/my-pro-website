@@ -26,7 +26,7 @@ At the bottom of `src/page.html`, the `SITE` object holds three placeholders:
 
 | Setting | What to put there |
 | --- | --- |
-| `bookingUrl` | Your Calendly or Google Calendar booking page. Every "Book a call" button uses it. |
+| `bookingUrl` | Your Google Calendar appointment page (already set). Every "Book a call" button uses it. |
 | `formEndpoint` | Where intake form submissions go, e.g. a Formspree or Google Apps Script URL. Until it's set, the form tells visitors to book directly instead. |
 | `agentUrl` | Your virtual assistant page. Until it's set, the "Ask my AI assistant" button shows a "launching soon" note. |
 
