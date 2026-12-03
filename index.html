@@ -188,6 +188,8 @@ section.block{padding-block:84px;border-top:1px solid var(--line)}
 .intake button[type=submit]{border:0;cursor:pointer}
 .intake .fine{font-size:12.5px;color:var(--muted)}
 .intake .err{color:#c0392b;font-size:13px}
+.hp{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+.intake button[type=submit][disabled]{opacity:.65;cursor:progress}
 .done{display:flex;flex-direction:column;gap:14px}
 .done h3{font-size:22px}
 .done p{color:var(--muted)}
@@ -507,8 +509,9 @@ footer span{font-family:var(--mono);font-size:12.5px}
           <div class="field"><label for="f-challenge">Describe your challenge *</label>
             <textarea id="f-challenge" name="challenge" required placeholder="What's going on, what you've tried, and what a good outcome looks like."></textarea>
           </div>
+          <div class="hp" aria-hidden="true"><label for="f-website">Website</label><input id="f-website" name="website" tabindex="-1" autocomplete="off"></div>
           <div class="submit">
-            <button type="submit" class="btn primary">Send details</button>
+            <button type="submit" class="btn primary" id="intake-submit">Send details</button>
             <span class="fine">Your details are only used to prepare for our conversation.</span>
           </div>
           <p class="err" id="intake-err" role="alert" hidden></p>
@@ -535,7 +538,7 @@ footer span{font-family:var(--mono);font-size:12.5px}
 /* Site settings: replace the placeholders when the services are ready. */
 const SITE = {
   bookingUrl: "https://calendar.google.com/appointments/schedules/AcZssZ1bJ951A2bviuV3XQiePBWaA75ftMnLIRdTKoOlAv3yHwxgvOND5EDIcRG8xz7Pi9KloHpg1Gub",   // Google Calendar appointment booking page
-  formEndpoint: "",                               // e.g. https://formspree.io/f/XXXX (leave empty until connected)
+  formEndpoint: "",                               // Apps Script web app URL ending in /exec (see apps-script/SETUP.md)
   agentUrl: ""                                    // virtual assistant page, when it launches
 };
 
@@ -566,20 +569,38 @@ form.addEventListener("submit", async (e) => {
   const data = new FormData(form);
   const payload = Object.fromEntries(data.entries());
   payload.areas = data.getAll("areas").join(", ");
+  payload.page = location.href;
 
+  const submitBtn = document.getElementById("intake-submit");
   let sent = false;
-  if (SITE.formEndpoint) {
+  if (payload.website) {
+    sent = true; // honeypot filled: treat as sent without contacting the server
+  } else if (SITE.formEndpoint) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Sending…";
     try {
+      // text/plain keeps this a "simple" request, which Apps Script web apps accept cross-site
       const res = await fetch(SITE.formEndpoint, {
         method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       });
-      sent = res.ok;
+      const out = await res.json().catch(() => ({}));
+      if (res.ok && out.ok !== false) {
+        sent = true;
+      } else if (out.error) {
+        err.textContent = out.error;
+        err.hidden = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Send details";
+        return;
+      }
     } catch (_) { sent = false; }
   }
   if (!sent) {
-    document.getElementById("done-title").textContent = "The form isn't connected yet.";
+    document.getElementById("done-title").textContent = SITE.formEndpoint
+      ? "Something went wrong sending the form."
+      : "The form isn't connected yet.";
     document.getElementById("done-text").textContent = "Your details weren't sent. Please book a time on my calendar instead, and you can share the same context there.";
   }
   form.hidden = true;

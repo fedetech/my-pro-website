@@ -27,7 +27,7 @@ At the bottom of `src/page.html`, the `SITE` object holds three placeholders:
 | Setting | What to put there |
 | --- | --- |
 | `bookingUrl` | Your Google Calendar appointment page (already set). Every "Book a call" button uses it. |
-| `formEndpoint` | Where intake form submissions go, e.g. a Formspree or Google Apps Script URL. Until it's set, the form tells visitors to book directly instead. |
+| `formEndpoint` | The Google Apps Script web app URL that receives intake form submissions (emails you, logs to a Google Sheet, saves to Google Contacts). Setup steps are in [`apps-script/SETUP.md`](apps-script/SETUP.md). Until it's set, the form tells visitors to book directly instead. |
 | `agentUrl` | Your virtual assistant page. Until it's set, the "Ask my AI assistant" button shows a "launching soon" note. |
 
 After editing, run `python3 build.py` and commit.
