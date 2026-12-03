@@ -23,7 +23,9 @@ Sign in to the Google account whose **Contacts** should receive the leads. That'
 1. **Create the sheet.** Make a new Google Sheet named `Website Leads`.
 2. **Open Apps Script.** In the sheet, go to **Extensions → Apps Script**.
 3. **Paste the code.** Replace everything in `Code.gs` with the contents of [`Code.gs`](Code.gs) from this folder, then save.
-4. **Turn on the People API.** In the left sidebar, click **Services (+)**, choose **People API**, and click **Add**. Contacts won't save without this.
+4. **Turn on the People API.** Contacts won't save without this. There are two ways to do it:
+   - **From the sidebar:** click the **+** icon next to **Services**, choose **People API**, and click **Add**. Clicking the word "Services" itself does nothing.
+   - **From the manifest, if that dialog won't open:** click **Project Settings** (gear icon) and tick **Show "appsscript.json" manifest file in editor**. Go back to the **Editor**, open `appsscript.json`, replace its contents with [`appsscript.json`](appsscript.json) from this folder, and save. **People** then appears under Services.
 5. **Run setup.** In the function dropdown at the top, choose `setup` and click **Run**. Approve the permissions prompt. Google will warn that the app isn't verified, because it's your own script: click **Advanced → Go to (project name)**. This creates the `Leads` tab with headers and the **Website Leads** contact label.
 6. **Test it.** Choose `testSubmission` and click **Run**. You should get a test row in the sheet, a test email, and a "Test Lead" contact. Delete the test row and contact afterward.
 7. **Deploy as a web app.** Click **Deploy → New deployment**, set the type to **Web app**, and use these settings:
