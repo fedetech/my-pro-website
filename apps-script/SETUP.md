@@ -18,7 +18,9 @@ It costs nothing and runs under your own Google account.
 
 ## One-time setup (about 10 minutes)
 
-Sign in to the Google account whose **Contacts** should receive the leads. That's probably `fede@atuelai.com`. The script runs as this account.
+Sign in as the Google Workspace account itself, **`fed@delsurtech.com`**. `fede@atuelai.com` is an alias of that account, so you can't sign in with it. The script runs as this account: leads go into its Contacts, and the sheet lives in its Drive. Notifications are still addressed to the `fede@atuelai.com` alias, which delivers to the same inbox.
+
+If you're signed into several Google accounts in the same browser, use an incognito window signed in only as `fed@delsurtech.com`. Apps Script dialogs often fail to open with multiple accounts signed in.
 
 1. **Create the sheet.** Make a new Google Sheet named `Website Leads`.
 2. **Open Apps Script.** In the sheet, go to **Extensions → Apps Script**.
